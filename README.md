@@ -1,75 +1,114 @@
 # Mobile Sensor
 
-Transforme qualquer smartphone Android parado em uma **mini tela de monitoramento de hardware e temperaturas** para o seu PC (estilo Turing Smart Screen / AIDA64 SensorPanel), rodando direto no navegador do celular via **Wi-Fi (LAN)** ou **cabo USB (`adb reverse`)**, **sem instalar dependências `npm` nem APK no celular**.
+Turn any spare Android smartphone into a **real-time PC hardware & temperature display** (inspired by Turing Smart Screen and AIDA64 SensorPanel) — running straight in your phone's browser over **Wi-Fi (LAN)** or **USB (`adb reverse`)**.
 
-Todos os nomes de hardware, temperaturas, clocks, threads, voltagens, discos, partições, ventoinhas e interfaces de rede são **detectados automaticamente** a partir do seu PC via **LibreHardwareMonitor** (com fallback automático via `nvidia-smi` + sistema operacional).
-
----
-
-## Recursos
-
-- **3 compartimentos separados na tela do celular:**
-  - **Painel:** Visão principal encaixada 100% na tela (paisagem e retrato), sem rolagem infinita.
-  - **Sensores:** Folha detalhada com carga por thread (até 24 threads), clock/consumo por núcleo, Hot Spot, VRAM Clock, PCIe Rx/Tx, saúde SMART dos SSDs (`Life %`), leitura/escrita (`MB/s`), partições Windows, temperaturas/voltagens da placa-mãe, RPM das ventoinhas e tráfego de rede.
-  - **Ajustes:** Personalização visual e ajustes opcionais de DPI/Resolução/Brilho do Android via ADB.
-- **4 temas visuais com layouts distintos:**
-  - **AMD Ryzen Red:** Banner CPU largo no topo + marca AMD + gráfico de barras das threads + 4 cards na base.
-  - **NVIDIA GeForce:** Coluna esquerda dedicada à GPU com arco de temperatura e VRAM + pilha à direita.
-  - **Turing Dual Gauge:** Dois mostradores circulares centrais (`CPU` e `GPU`) + tira inferior tripla.
-  - **AIDA64 Bench:** Quadrantes técnicos simétricos com gráficos de linha ao vivo (60s) sem anéis.
-- **Logos SVG originais sem caixa/borda:** Identificação automática de **AMD**, **NVIDIA** e **Intel** pelos sensores reais do computador.
-- **Personalização ao vivo:** Escolha tema, fundo (`Preto Puro`, `Carvão`, `Azul Escuro`), cor de acento, escala de fonte e orientação — sincronizado em tempo real via Server-Sent Events (`SSE`).
-- **Zero dependências externas:** Backend em Node.js nativo (`node:http`) e frontend vanilla compatível inclusive com **Android 8+ / Chrome 68+**.
+- **Zero Android APK required** — runs in any mobile browser (compatible down to **Android 8+ / Chrome 68+**).
+- **Zero `npm` dependencies** — pure Node.js (`node:http`) backend + vanilla HTML/CSS/JS frontend.
+- **100% auto-detected hardware** — CPU, GPU, RAM, drives, motherboard thermals, voltages, fans, and network adapters are discovered automatically from your PC.
 
 ---
 
-## Requisitos no Windows
+## How It Works
 
-1. **[Node.js 18+](https://nodejs.org/)** (testado no Node 24).
-2. **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** (recomendado para temperaturas de CPU, SSDs, placa-mãe, voltagens e RPM de fans):
+```text
+[ Windows PC ]
+  LibreHardwareMonitor (:8085/data.json) ──► Node.js SSE Bridge (:8787)
+  (Auto-fallback: nvidia-smi + OS stats)          │
+                                                  ├──► Wi-Fi LAN (http://<PC-IP>:8787)  [Recommended]
+                                                  └──► USB Cable (adb reverse tcp:8787)
+                                                  ▼
+[ Android Phone Browser ]
+  Live ~1s telemetry stream · 4 switchable themes · Dedicated full-screen layout
+```
+
+---
+
+## Features
+
+### 3 Dedicated Views
+1. **Main Panel (`Painel`):** Sized to fit 100% inside a phone screen (both landscape and portrait) with zero endless scrolling.
+2. **Sensors Sheet (`Sensores`):** Scrollable deep telemetry covering per-thread CPU load (up to 24 threads), per-core clocks & wattage, GPU Hot Spot, VRAM clock, PCIe Rx/Tx throughput, SSD SMART health (`Life %`), disk Read/Write MB/s, Windows drive partitions, motherboard VRM/Chipset temperatures, rail voltages (`Vcore`, `+12V`, `+5V`, `+3.3V`, `DIMM`), fan RPMs, and per-interface network traffic.
+3. **Settings (`Ajustes`):** Separate customization panel for themes, backgrounds, accent palettes, font scale, orientation, and optional ADB screen controls (DPI scale, resolution presets, and brightness).
+
+### 4 Distinct Theme Layouts
+| Theme | Layout & Focus |
+| :--- | :--- |
+| **AMD Ryzen Red** | Wide top CPU hero banner + borderless AMD mark + live per-thread bar graph + 4 bottom cards |
+| **NVIDIA GeForce** | Full-height left GPU tower with temperature ring & VRAM bar + right-side CPU/RAM/Disk/System stack |
+| **Turing Dual Gauge** | Dual side-by-side circular SVG rings (CPU & GPU) + 3-column bottom summary strip |
+| **AIDA64 Bench** | Ring-free 2×2 technical telemetry grid with live 60-second CPU & GPU sparklines |
+
+*Hardware brand marks (**AMD**, **NVIDIA**, **Intel**) switch automatically based on the detected CPU and GPU vendors.*
+
+---
+
+## Requirements (Windows)
+
+1. **[Node.js 18+](https://nodejs.org/)**
+2. **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** *(recommended for CPU temperatures, SSDs, motherboard VRM/voltages, and fan RPM)*:
    ```powershell
    winget install LibreHardwareMonitor.LibreHardwareMonitor
    ```
-   *(Ao rodar pela primeira vez como Administrador, o script já configura automaticamente o Remote Web Server do LibreHardwareMonitor na porta `8085`.)*
-3. *(Opcional)* **[Android SDK Platform-Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools)** para usar o modo cabo USB (`adb reverse`), abrir o navegador automaticamente ou ajustar brilho/DPI pelo painel:
+   > The launcher script automatically enables LibreHardwareMonitor's built-in HTTP server (`127.0.0.1:8085`). Make sure LibreHardwareMonitor runs with Administrator privileges so hardware kernel drivers can read CPU and SuperIO sensors.
+3. *(Optional)* **[Android SDK Platform-Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools)** *(only needed for USB `adb reverse` mode, auto-launching the phone browser, or remote DPI/brightness controls)*:
    ```powershell
    winget install Google.PlatformTools
    ```
 
 ---
 
-## Como usar
+## Quick Start
 
-1. Clone o repositório:
-   ```powershell
-   git clone https://github.com/christopherrissardi/mobile-sensor.git
-   cd mobile-sensor
-   ```
+### 1. Clone the repository
+```powershell
+git clone https://github.com/christopherrissardi/mobile-sensor.git
+cd mobile-sensor
+```
 
-2. **Modo Wi-Fi LAN (recomendado):**
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1 -Lan
-   ```
-   - O script inicia o LibreHardwareMonitor (se instalado), sobe o servidor em `0.0.0.0:8787`, detecta o IP local do PC e exibe a URL (ex.: `http://192.168.x.x:8787/`) — se houver um celular conectado via ADB, já abre automaticamente no navegador dele.
-   - Depois de aberto no celular, você pode usar apenas um carregador de parede ou porta USB só para energia (dica: portas USB 2.0/3.0 comuns de placa-mãe fornecem ~500–900mA, o que pode não segurar a carga de celulares com tela LCD sempre acesa; para uso contínuo 24/7, prefira um carregador USB dedicado).
+### 2. Start in Wi-Fi LAN mode *(Recommended)*
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1 -Lan
+```
+- Starts **LibreHardwareMonitor** (if installed) and launches the Node server on `0.0.0.0:8787`.
+- Detects your PC's local LAN IP and prints the URL (e.g., `http://192.168.x.x:8787/`).
+- If a USB-debugging Android device is attached, automatically opens that URL on the phone; otherwise, open the printed URL manually in your phone's browser.
 
-3. **Modo cabo USB (`localhost` via `adb reverse`):**
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1
-   ```
-   - Não precisa de Wi-Fi no celular (funciona com o `adb reverse tcp:8787 tcp:8787`, reaplicado automaticamente pelo watcher se o cabo reconectar).
+> **Power tip for 24/7 use:** Standard motherboard USB ports typically supply only `500–900 mA`, which may not keep a phone charged with the screen continuously on. Using **Wi-Fi LAN mode (`-Lan`)** lets you plug the phone into a dedicated wall USB charger while still receiving live sensor updates without dropping the connection if a data cable shifts.
 
-4. **Tela cheia estilo display dedicado no celular:**
-   - No Chrome/navegador do Android, toque em **FS** na barra do painel ou vá ao menu `⋮` → **Adicionar à tela inicial** para abrir sem barra de endereço, e toque em **▲** para ocultar o menu superior.
+### 3. Alternative: USB-only mode (`adb reverse`)
+If you do not want to use Wi-Fi on the phone:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1
+```
+- Forwards `tcp:8787` over USB (`adb reverse tcp:8787 tcp:8787`) and opens `http://127.0.0.1:8787/` on the phone.
+- Includes a background ADB watcher that automatically restores `adb reverse` if the USB cable briefly reconnects.
+
+### 4. Make it look like a dedicated display
+- Tap **`FS`** in the top bar for fullscreen mode, or use Android Chrome's **`⋮` → Add to Home screen** to launch without the browser address bar.
+- Tap **`▲`** to collapse the top navigation bar.
 
 ---
 
-## Testes
+## Configuration & Endpoints
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/` | `GET` | Main sensor web app |
+| `/api/metrics` | `GET` | Latest normalized JSON sensor snapshot |
+| `/api/stream` | `GET` | Server-Sent Events (`SSE`) live stream (~1s interval) |
+| `/api/theme` | `POST` | Live-sync `theme`, `bg`, `accent`, `fontScale`, or `orientation` across connected clients |
+| `/api/device` | `POST` | Apply optional ADB display tweaks (`density`, `size`, `brightness`) |
+
+Environment variables: `PORT` (default `8787`) and `HOST` (default `127.0.0.1`, or `0.0.0.0` with `-Lan`).
+
+---
+
+## Running Tests
 
 ```powershell
 npm test
 ```
 
-## Licença
+## License
 
 [MIT](LICENSE)
