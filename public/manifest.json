@@ -1,0 +1,9 @@
+{
+  "name": "Mobile Sensor",
+  "short_name": "MobileSensor",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

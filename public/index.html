@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2, user-scalable=yes">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Mobile Sensor</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-theme="amd" data-bg="oled" data-accent="auto" data-scale="normal" data-orientation="auto" data-compartment="panel">
+  <!-- Pure borderless vector brand & hardware silhouettes (no backgrounds/frames) -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <symbol id="brand-amd" viewBox="0 0 24 24">
+        <path d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"></path>
+      </symbol>
+      <symbol id="brand-nvidia" viewBox="0 0 24 24">
+        <path d="M9.6 5.2c4.4 0 8.2 2.4 10.4 5.9.5.7.5 1.5 0 2.2-2.2 3.5-6 5.9-10.4 5.9-3.9 0-7.4-2-9.4-5.1a1.9 1.9 0 0 1 0-2.1C2.2 7.2 5.7 5.2 9.6 5.2zm0 2.3c-2.9 0-5.5 1.5-7 3.8-.2.3-.2.8 0 1.1 1.5 2.3 4.1 3.8 7 3.8 3.2 0 6-1.7 7.6-4.4-1.6-2.6-4.4-4.3-7.6-4.3zm-.1 2.2c1.9 0 3.6 1 4.6 2.6-1 1.6-2.7 2.6-4.6 2.6-1.4 0-2.8-.6-3.7-1.6.9-1 2.2-1.6 3.7-1.6 1.1 0 2.1.4 2.8 1.1-.6.6-1.5 1-2.5 1-.7 0-1.4-.3-1.9-.7.4-.5 1-.8 1.7-.8-.4-.4-1-.6-1.6-.6-1 0-1.9.5-2.5 1.3.7 1.1 2 1.8 3.4 1.8 2.2 0 4.1-1.3 5-3.2-.9-1.9-2.8-3.1-5-3.1-2.1 0-3.9 1.1-4.9 2.7.9-1.9 2.7-3.2 4.9-3.2z"></path>
+      </symbol>
+      <symbol id="brand-intel" viewBox="0 0 24 24">
+        <path d="M20.42 7.345v9.18h1.651v-9.18zM0 7.475v1.737h1.737V7.474zm9.78.352v6.053c0 .513.044.945.13 1.292.087.34.235.618.44.828.203.21.475.359.803.451.334.093.754.136 1.255.136h.216v-1.533c-.24 0-.445-.012-.593-.037a.672.672 0 0 1-.39-.173.693.693 0 0 1-.173-.377 4.002 4.002 0 0 1-.037-.606v-2.182h1.193v-1.416h-1.193V7.827zm-3.505 2.312c-.396 0-.76.08-1.082.241-.327.161-.6.384-.822.668l-.087.117v-.902H2.658v6.256h1.639v-3.214c.018-.588.16-1.02.433-1.299.29-.297.642-.445 1.044-.445.476 0 .841.149 1.082.433.235.284.359.686.359 1.2v3.324h1.663V12.97c.006-.89-.229-1.595-.686-2.09-.458-.495-1.1-.742-1.917-.742zm10.065.006a3.252 3.252 0 0 0-2.306.946c-.29.29-.525.637-.692 1.033a3.145 3.145 0 0 0-.254 1.273c0 .452.08.878.241 1.274.161.395.39.742.674 1.032.284.29.637.526 1.045.693.408.173.86.26 1.342.26 1.397 0 2.262-.637 2.782-1.23l-1.187-.904c-.248.297-.841.699-1.583.699-.464 0-.847-.105-1.138-.321a1.588 1.588 0 0 1-.593-.872l-.019-.056h4.915v-.587c0-.451-.08-.872-.235-1.267a3.393 3.393 0 0 0-.661-1.033 3.013 3.013 0 0 0-1.02-.692 3.345 3.345 0 0 0-1.311-.248zm-16.297.118v6.256h1.651v-6.256zm16.278 1.286c1.132 0 1.664.797 1.664 1.255l-3.32.006c0-.458.525-1.255 1.656-1.261z"></path>
+      </symbol>
+      <symbol id="icon-cpu" viewBox="0 0 24 24">
+        <path d="M9 2v2H7v2H5v2H3v2h2v4H3v2h2v2h2v2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h2v-2h-2v-4h2V8h-2V6h-2V4h-2V2h-2v2h-2V2H9zm0 5h6v10H9V7z"></path>
+      </symbol>
+      <symbol id="icon-ram" viewBox="0 0 24 24">
+        <path d="M2 7h20v8H2V7zm3 2v4h3V9H5zm5 0v4h4V9h-4zm6 0v4h3V9h-3zM4 16h2v2H4v-2zm4 0h2v2H8v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2z"></path>
+      </symbol>
+      <symbol id="icon-disk" viewBox="0 0 24 24">
+        <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"></path>
+      </symbol>
+      <symbol id="icon-board" viewBox="0 0 24 24">
+        <path d="M6 2h2v3h3V2h2v3h3V2h2v3h3v2h-2v3h2v2h-2v3h2v2h-3v3h-2v-3h-3v3h-2v-3H8v3H6v-3H3v-2h3v-3H3v-2h3V7H3V5h3V2zm2 5v10h8V7H8zm2 2h4v6h-4V9z"></path>
+      </symbol>
+      <symbol id="icon-fan" viewBox="0 0 24 24">
+        <path d="M12 2c2.5 0 3.5 3.2 1.2 6.1A3.2 3.2 0 0 1 15 10.8c2.9-2.3 6.1-1.3 6.1 1.2 0 2.5-3.2 3.5-6.1 1.2a3.2 3.2 0 0 1-2.7 1.8c2.3 2.9 1.3 6.1-1.2 6.1-2.5 0-3.5-3.2-1.2-6.1a3.2 3.2 0 0 1-1.8-2.7c-2.9 2.3-6.1 1.3-6.1-1.2 0-2.5 3.2-3.5 6.1-1.2A3.2 3.2 0 0 1 10.8 8C8.5 5.1 9.5 2 12 2zm0 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+      </symbol>
+      <symbol id="icon-net" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3.1a14 14 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4.1c.9 1.2 1.6 2.5 2 3.9h-4c.4-1.4 1.1-2.7 2-3.9zM4.3 14a8 8 0 0 1 0-4h3.5a16 16 0 0 0 0 4H4.3zm.8 2h3.1c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zm3.1-8H5.1a8 8 0 0 1 4.5-3.6A14 14 0 0 0 8.2 8zM12 19.9c-.9-1.2-1.6-2.5-2-3.9h4c-.4 1.4-1.1 2.7-2 3.9zm2.3-5.9H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.1 5.6c.6-1.1 1.1-2.3 1.4-3.6h3.1a8 8 0 0 1-4.5 3.6zm1.8-5.6a16 16 0 0 0 0-4h3.5a8 8 0 0 1 0 4h-3.5z"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="app" class="app-shell">
+    <!-- COMPACT SINGLE-LINE COMPARTMENT BAR -->
+    <header class="nav-bar" id="nav-bar" aria-label="Navegação principal">
+      <div class="nav-left">
+        <span id="conn-dot" class="conn-pill is-warn" title="Estado da conexão">CONECTANDO</span>
+        <span id="lhm-pill" class="conn-pill is-muted">LHM</span>
+      </div>
+
+      <nav class="comp-tabs" aria-label="Compartimentos">
+        <button type="button" class="tab-btn is-active" data-comp-btn="panel">Painel</button>
+        <button type="button" class="tab-btn" data-comp-btn="sensors">Sensores</button>
+        <button type="button" class="tab-btn" data-comp-btn="settings">Ajustes</button>
+      </nav>
+
+      <div class="nav-right">
+        <time id="clock-now" class="clock-now">00:00</time>
+        <button type="button" class="tab-btn" id="fs-btn" aria-label="Tela cheia">FS</button>
+        <button type="button" class="tab-btn" id="hide-nav-btn" aria-label="Ocultar barra">▲</button>
+      </div>
+    </header>
+
+    <button type="button" id="show-nav-btn" class="floating-nav-btn is-hidden" aria-label="Mostrar navegação">▼ Menu</button>
+
+    <!-- COMPARTMENT 1: MAIN PANEL (FITS 100% IN ONE SCREEN — DIFFERENT LAYOUTS PER THEME) -->
+    <main id="comp-panel" class="comp-view comp-panel">
+      <div class="stage-grid">
+        <!-- CPU BLOCK -->
+        <article class="block block-cpu">
+          <svg class="watermark-svg wm-amd" aria-hidden="true"><use href="#brand-amd"></use></svg>
+          <div class="block-head">
+            <svg class="logo-svg brand-cpu" aria-hidden="true"><use id="p-cpu-logo" href="#brand-amd"></use></svg>
+            <span id="p-cpu-name" class="hw-title">CPU</span>
+            <span id="p-cpu-state" class="state-chip">--</span>
+          </div>
+
+          <div class="cpu-body">
+            <div class="ring-wrap theme-ring-el">
+              <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring-bg" cx="50" cy="50" r="41"></circle>
+                <circle id="p-cpu-ring" class="ring-fill" cx="50" cy="50" r="41"></circle>
+              </svg>
+              <div class="ring-val"><span id="p-cpu-temp-ring">--</span><small>°C</small></div>
+            </div>
+
+            <div class="hero-temp theme-num-el">
+              <span id="p-cpu-temp-big" class="temp-num">--</span><span class="temp-unit">°C</span>
+            </div>
+
+            <div class="stats-col">
+              <div class="stat-row"><span>Uso</span><strong id="p-cpu-load">--%</strong></div>
+              <div class="bar-track"><div id="p-cpu-bar" class="bar-fill cpu-bar"></div></div>
+              <div class="stat-pair">
+                <span id="p-cpu-clock">-- MHz</span>
+                <span id="p-cpu-power">-- W</span>
+              </div>
+              <div class="stat-pair muted-pair">
+                <span id="p-cpu-volt">-- V</span>
+                <span id="p-cpu-max">Pico --°C</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="p-threads-strip" class="mini-threads-strip" aria-label="Carga das threads"></div>
+          <svg class="mini-spark aida-chart" viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="p-cpu-spark" class="spark-line cpu-stroke" points=""></polyline>
+          </svg>
+        </article>
+
+        <!-- GPU BLOCK -->
+        <article class="block block-gpu">
+          <svg class="watermark-svg wm-nvidia" aria-hidden="true"><use href="#brand-nvidia"></use></svg>
+          <div class="block-head">
+            <svg class="logo-svg brand-gpu" aria-hidden="true"><use id="p-gpu-logo" href="#brand-nvidia"></use></svg>
+            <span id="p-gpu-name" class="hw-title">GPU</span>
+            <span id="p-gpu-state" class="state-chip">--</span>
+          </div>
+
+          <div class="gpu-body">
+            <div class="ring-wrap theme-ring-el">
+              <svg class="ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring-bg" cx="50" cy="50" r="41"></circle>
+                <circle id="p-gpu-ring" class="ring-fill" cx="50" cy="50" r="41"></circle>
+              </svg>
+              <div class="ring-val"><span id="p-gpu-temp-ring">--</span><small>°C</small></div>
+            </div>
+
+            <div class="hero-temp theme-num-el">
+              <span id="p-gpu-temp-big" class="temp-num">--</span><span class="temp-unit">°C</span>
+            </div>
+
+            <div class="stats-col">
+              <div class="stat-row"><span>Carga</span><strong id="p-gpu-load">--%</strong></div>
+              <div class="bar-track"><div id="p-gpu-bar" class="bar-fill gpu-bar"></div></div>
+              <div class="stat-row"><span>VRAM</span><strong id="p-gpu-vram">--</strong></div>
+              <div class="bar-track"><div id="p-gpu-vram-bar" class="bar-fill gpu-bar"></div></div>
+              <div class="stat-pair">
+                <span id="p-gpu-clock">-- MHz</span>
+                <span id="p-gpu-power">-- W</span>
+              </div>
+              <div class="stat-pair muted-pair">
+                <span id="p-gpu-hot">Hot --°C</span>
+                <span id="p-gpu-fan">Fan --</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="mini-spark aida-chart" viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="p-gpu-spark" class="spark-line gpu-stroke" points=""></polyline>
+          </svg>
+        </article>
+
+        <!-- RAM BLOCK -->
+        <article class="block block-ram">
+          <div class="block-head">
+            <svg class="logo-svg-sm icon-ram-fill" aria-hidden="true"><use href="#icon-ram"></use></svg>
+            <span class="hw-title">RAM</span>
+            <strong id="p-ram-pct" class="accent-val">--%</strong>
+          </div>
+          <div class="bar-track"><div id="p-ram-bar" class="bar-fill ram-bar"></div></div>
+          <div class="stat-pair">
+            <span id="p-ram-used">-- / -- GB</span>
+            <span id="p-ram-vram">Virt --</span>
+          </div>
+        </article>
+
+        <!-- STORAGE BLOCK -->
+        <article class="block block-disk">
+          <div class="block-head">
+            <svg class="logo-svg-sm icon-disk-fill" aria-hidden="true"><use href="#icon-disk"></use></svg>
+            <span class="hw-title">Discos</span>
+            <strong id="p-disk-temp" class="accent-val">--°C</strong>
+          </div>
+          <div id="p-disks-mini" class="mini-kv-list"></div>
+        </article>
+
+        <!-- BOARD / FANS / NET BLOCK -->
+        <article class="block block-sys">
+          <div class="block-head">
+            <svg class="logo-svg-sm icon-board-fill" aria-hidden="true"><use href="#icon-board"></use></svg>
+            <span class="hw-title">Sistema</span>
+            <strong id="p-mb-temp" class="accent-val">MB --°C</strong>
+          </div>
+          <div class="mini-kv-list">
+            <div class="stat-pair"><span id="p-fan-cpu">Fan --</span><span id="p-vrm-temp">VRM --</span></div>
+            <div class="stat-pair"><span id="p-net-speed">↓-- ↑--</span><span id="p-board-12v">+12V --</span></div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- COMPARTMENT 2: ALL SENSORS (DEDICATED SCROLLABLE SHEET) -->
+    <section id="comp-sensors" class="comp-view comp-scroll is-hidden" aria-label="Todos os sensores detalhados">
+      <div class="detail-columns">
+        <article class="detail-card">
+          <div class="block-head">
+            <svg class="logo-svg-sm brand-cpu" aria-hidden="true"><use id="s-cpu-logo" href="#brand-amd"></use></svg>
+            <h2 id="s-cpu-title" class="hw-title">CPU Threads &amp; Núcleos</h2>
+          </div>
+          <div id="s-cpu-kpis" class="detail-kv-grid"></div>
+          <div id="s-cpu-threads" class="detail-threads"></div>
+          <div id="s-cpu-cores" class="detail-kv-grid"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="block-head">
+            <svg class="logo-svg-sm brand-gpu" aria-hidden="true"><use id="s-gpu-logo" href="#brand-nvidia"></use></svg>
+            <h2 id="s-gpu-title" class="hw-title">GPU &amp; PCIe</h2>
+          </div>
+          <div id="s-gpu-kpis" class="detail-kv-grid"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="block-head">
+            <svg class="logo-svg-sm icon-disk-fill" aria-hidden="true"><use href="#icon-disk"></use></svg>
+            <h2 class="hw-title">Discos Físicos &amp; Partições</h2>
+          </div>
+          <div id="s-disks-list" class="detail-list"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="block-head">
+            <svg class="logo-svg-sm icon-board-fill" aria-hidden="true"><use href="#icon-board"></use></svg>
+            <h2 id="s-board-title" class="hw-title">Placa-Mãe, Voltagens, Fans &amp; Rede</h2>
+          </div>
+          <div id="s-board-list" class="detail-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMPARTMENT 3: CUSTOMIZATION & DEVICE SETTINGS (COMPLETELY SEPARATE) -->
+    <section id="comp-settings" class="comp-view comp-scroll is-hidden" aria-label="Personalização e ajustes do dispositivo">
+      <div class="settings-grid">
+        <article class="detail-card">
+          <h2 class="settings-title">Tema Visual e Posicionamento</h2>
+          <p class="settings-desc">Cada tema muda layout, posições dos blocos e identidade de cores.</p>
+          <div class="btn-wrap">
+            <button type="button" class="cfg-btn is-active" data-theme-btn="amd">AMD Ryzen Red (CPU Topo + Threads)</button>
+            <button type="button" class="cfg-btn" data-theme-btn="nvidia">NVIDIA GeForce (GPU Esquerda + Pilha)</button>
+            <button type="button" class="cfg-btn" data-theme-btn="turing">Turing Dual Gauge (2 Anéis Centrais)</button>
+            <button type="button" class="cfg-btn" data-theme-btn="aida">AIDA64 Bench (Quadrantes + Gráficos)</button>
+          </div>
+        </article>
+
+        <article class="detail-card">
+          <h2 class="settings-title">Cores, Fundo e Tamanho do Texto</h2>
+          <div class="cfg-row">
+            <span class="cfg-label">Fundo:</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn is-active" data-bg-btn="oled">Preto Puro</button>
+              <button type="button" class="cfg-btn" data-bg-btn="carbon">Carvão</button>
+              <button type="button" class="cfg-btn" data-bg-btn="navy">Azul Escuro</button>
+            </div>
+          </div>
+          <div class="cfg-row">
+            <span class="cfg-label">Acento:</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn is-active" data-accent-btn="auto">Padrão Tema</button>
+              <button type="button" class="cfg-btn" data-accent-btn="red">Vermelho AMD</button>
+              <button type="button" class="cfg-btn" data-accent-btn="green">Verde NVIDIA</button>
+              <button type="button" class="cfg-btn" data-accent-btn="cyan">Ciano</button>
+              <button type="button" class="cfg-btn" data-accent-btn="amber">Âmbar</button>
+              <button type="button" class="cfg-btn" data-accent-btn="violet">Violeta</button>
+              <button type="button" class="cfg-btn" data-accent-btn="ice">Branco Gelo</button>
+            </div>
+          </div>
+          <div class="cfg-row">
+            <span class="cfg-label">Escala de Fonte:</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn" data-scale-btn="compact">Compacta</button>
+              <button type="button" class="cfg-btn is-active" data-scale-btn="normal">Normal</button>
+              <button type="button" class="cfg-btn" data-scale-btn="large">Grande</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="detail-card">
+          <h2 class="settings-title">Tela do Dispositivo Android (via ADB USB)</h2>
+          <div class="cfg-row">
+            <span class="cfg-label">Orientação:</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn" id="orient-btn">Orientação: Auto</button>
+            </div>
+          </div>
+          <div class="cfg-row">
+            <span class="cfg-label">DPI (Escala da Tela):</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn" data-density-btn="reset">Padrão</button>
+              <button type="button" class="cfg-btn" data-density-btn="240">240 (Mais espaço)</button>
+              <button type="button" class="cfg-btn" data-density-btn="280">280</button>
+              <button type="button" class="cfg-btn" data-density-btn="320">320</button>
+              <button type="button" class="cfg-btn" data-density-btn="380">380</button>
+              <button type="button" class="cfg-btn" data-density-btn="440">440</button>
+            </div>
+          </div>
+          <div class="cfg-row">
+            <span class="cfg-label">Resolução / Brilho:</span>
+            <div class="btn-wrap">
+              <button type="button" class="cfg-btn" data-size-btn="reset">Res. Padrão</button>
+              <button type="button" class="cfg-btn" data-size-btn="1080x1920">1080p</button>
+              <button type="button" class="cfg-btn" data-size-btn="720x1280">720p</button>
+              <button type="button" class="cfg-btn" data-size-btn="540x960">540p</button>
+              <button type="button" class="cfg-btn" data-bright-btn="64">Brilho 25%</button>
+              <button type="button" class="cfg-btn" data-bright-btn="128">Brilho 50%</button>
+              <button type="button" class="cfg-btn" data-bright-btn="190">Brilho 75%</button>
+            </div>
+          </div>
+          <div id="device-feedback" class="device-feedback" role="status" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
