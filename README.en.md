@@ -2,114 +2,85 @@
 
 [Português](README.md) | **English**
 
-Turn any spare Android smartphone into a **real-time PC hardware & temperature display** (inspired by Turing Smart Screen and AIDA64 SensorPanel) — running straight in your phone's browser over **Wi-Fi (LAN)** or **USB (`adb reverse`)**.
+Turn any smartphone (Android or iPhone) into a **real-time PC hardware telemetry, specifications, and peripheral inventory console** (~1 Hz over SSE), connected via **Wi-Fi / LAN (QR Code)** or **USB cable (`adb reverse`)**.
 
-- **Zero Android APK required** — runs in any mobile browser (compatible down to **Android 8+ / Chrome 68+**).
-- **Zero `npm` dependencies** — pure Node.js (`node:http`) backend + vanilla HTML/CSS/JS frontend.
-- **100% auto-detected hardware** — CPU, GPU, RAM, drives, motherboard thermals, voltages, fans, and network adapters are discovered automatically from your PC.
-
----
-
-## How It Works
-
-```text
-[ Windows PC ]
-  LibreHardwareMonitor (:8085/data.json) ──► Node.js SSE Bridge (:8787)
-  (Auto-fallback: nvidia-smi + OS stats)          │
-                                                  ├──► Wi-Fi LAN (http://<PC-IP>:8787)  [Recommended]
-                                                  └──► USB Cable (adb reverse tcp:8787)
-                                                  ▼
-[ Android Phone Browser ]
-  Live ~1s telemetry stream · 4 switchable themes · Dedicated full-screen layout
-```
+- **Svelte 5 + TypeScript + Vite + Tailwind CSS v4 front-end:** Fine-grained reactive DOM updates with GPU-composited telemetry meters (`transform: scaleX/scaleY`), keeping both modern and older phones cool and responsive in 24/7 use.
+- **Cross-platform collector (Windows-first + native Linux):**
+  - **Windows:** 3-tier collector combining **LibreHardwareMonitor HTTP (`:8085`)** + **persistent in-memory `LibreHardwareMonitorLib.dll` bridge** + **Windows CIM / Registry / EDID (`WmiMonitorID`) / `nvidia-smi`**, plus a 1-click **UAC Administrator elevation** button in the UI to unlock physical CPU die (`Tctl/Tdie`), `Vcore`, and motherboard `SuperIO` sensors.
+  - **Linux:** Native telemetry from `/sys/class/hwmon`, `/sys/class/thermal`, `/proc/stat`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/net/dev`, `/sys/class/dmi`, `lspci`, `lsusb`, and `nvidia-smi`.
+- **Automatic Brand Recognition (offline `simple-icons`):** Identifies CPU, GPU, Motherboard, RAM, SSD/NVMe/HDD, Monitors (EDID), Mouse, Keyboard, Audio/Headsets, Network, and connected Smartphone brands, rendering **official vector SVGs** offline with zero CDN dependencies (so USB-only phones without Wi-Fi render cleanly).
+- **Automatic Smartphone Recognition & Screen Adaptation:** Detects connected phone brand, model, OS, viewport, and orientation over Wi-Fi (Client Hints / User-Agent) and USB (`adb shell getprop`), adapting via *CSS Container Queries* from `320 px` portrait phones up to landscape phones and desktop monitors, with **Wake Lock** and full-screen PWA support.
 
 ---
 
-## Features
+## 4 Dedicated Sections
 
-### 3 Dedicated Views
-1. **Main Panel (`Painel`):** Sized to fit 100% inside a phone screen (both landscape and portrait) with zero endless scrolling.
-2. **Sensors Sheet (`Sensores`):** Scrollable deep telemetry covering per-thread CPU load (up to 24 threads), per-core clocks & wattage, GPU Hot Spot, VRAM clock, PCIe Rx/Tx throughput, SSD SMART health (`Life %`), disk Read/Write MB/s, Windows drive partitions, motherboard VRM/Chipset temperatures, rail voltages (`Vcore`, `+12V`, `+5V`, `+3.3V`, `DIMM`), fan RPMs, and per-interface network traffic.
-3. **Settings (`Ajustes`):** Separate customization panel for themes, backgrounds, accent palettes, font scale, orientation, and optional ADB screen controls (DPI scale, resolution presets, and brightness).
-
-### 4 Distinct Theme Layouts
-| Theme | Layout & Focus |
-| :--- | :--- |
-| **AMD Ryzen Red** | Wide top CPU hero banner + borderless AMD mark + live per-thread bar graph + 4 bottom cards |
-| **NVIDIA GeForce** | Full-height left GPU tower with temperature ring & VRAM bar + right-side CPU/RAM/Disk/System stack |
-| **Turing Dual Gauge** | Dual side-by-side circular SVG rings (CPU & GPU) + 3-column bottom summary strip |
-| **AIDA64 Bench** | Ring-free 2×2 technical telemetry grid with live 60-second CPU & GPU sparklines |
-
-*Hardware brand marks (**AMD**, **NVIDIA**, **Intel**) switch automatically based on the detected CPU and GPU vendors.*
+1. **Monitor:** Primary real-time view with CPU (per-thread bars + 60s *Horizon* chart with peak marker), GPU (Core/HotSpot, VRAM, fan RPM/PWM, power draw, and 60s *Horizon* chart), RAM/Virtual Memory, Motherboard/Fans, Storage volumes, and Network throughput.
+2. **Sensores:** Searchable and filterable sensor matrix (`Temperatura`, `Carga`, `Frequência`, `Energia & Tensão`, `Ventoinhas`, `Disco & Rede`) with sticky headers on desktop and labeled stacked rows on mobile.
+3. **Hardware & Periféricos:** Interactive **Recognized Brands** directory with 1-click filtering + full technical ledger for Processor, Motherboard/BIOS, RAM DIMM slots, GPUs (true 64-bit VRAM), Physical Drives, Monitors (EDID), and USB/HID/Audio/Bluetooth peripherals.
+4. **Smartphone:** Local SVG QR code for instant Wi-Fi pairing, real-time recognized screens list, USB `adb reverse` status and remote controls (auto-launch on phone, brightness, DPI scale), smartphone requirements, and step-by-step PWA installation guide.
 
 ---
 
-## Requirements (Windows)
+## Requirements
 
-1. **[Node.js 18+](https://nodejs.org/)**
-2. **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** *(recommended for CPU temperatures, SSDs, motherboard VRM/voltages, and fan RPM)*:
-   ```powershell
-   winget install LibreHardwareMonitor.LibreHardwareMonitor
-   ```
-   > The launcher script automatically enables LibreHardwareMonitor's built-in HTTP server (`127.0.0.1:8085`). Make sure LibreHardwareMonitor runs with Administrator privileges so hardware kernel drivers can read CPU and SuperIO sensors.
-3. *(Optional)* **[Android SDK Platform-Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools)** *(only needed for USB `adb reverse` mode, auto-launching the phone browser, or remote DPI/brightness controls)*:
-   ```powershell
-   winget install Google.PlatformTools
-   ```
+- **Node.js 18+**
+- **Windows (for physical CPU die / Motherboard / SuperIO fan sensors):**
+  ```powershell
+  winget install LibreHardwareMonitor.LibreHardwareMonitor
+  ```
+  *(The dashboard includes a **Liberar Sensores Admin (UAC)** button that configures HTTP port `8085` and triggers the Windows UAC elevation prompt automatically.)*
+- **Optional (only for Android USB cable mode):**
+  ```powershell
+  winget install Google.PlatformTools
+  ```
+- **Smartphone:** Any Android 8.0+ or iPhone/iPad (iOS 15+) with a modern mobile browser (Chrome, Safari, Samsung Internet, Firefox, Edge). No APK installation is required.
 
 ---
 
 ## Quick Start
 
-### 1. Clone the repository
 ```powershell
-git clone https://github.com/christopherrissardi/mobile-sensor.git
-cd mobile-sensor
+# Install dependencies and build the Svelte 5 front-end
+npm install
+npm run build
+
+# Start the cross-platform server (listens on 0.0.0.0:8787 for PC + Wi-Fi LAN + USB ADB)
+npm start
 ```
 
-### 2. Start in Wi-Fi LAN mode *(Recommended)*
+Or on Windows via the full launcher script (also starts elevated LibreHardwareMonitor and opens the dashboard on a USB-connected Android phone):
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1 -Lan
 ```
-- Starts **LibreHardwareMonitor** (if installed) and launches the Node server on `0.0.0.0:8787`.
-- Detects your PC's local LAN IP and prints the URL (e.g., `http://192.168.x.x:8787/`).
-- If a USB-debugging Android device is attached, automatically opens that URL on the phone; otherwise, open the printed URL manually in your phone's browser.
-
-> **Power tip for 24/7 use:** Standard motherboard USB ports typically supply only `500–900 mA`, which may not keep a phone charged with the screen continuously on. Using **Wi-Fi LAN mode (`-Lan`)** lets you plug the phone into a dedicated wall USB charger while still receiving live sensor updates without dropping the connection if a data cable shifts.
-
-### 3. Alternative: USB-only mode (`adb reverse`)
-If you do not want to use Wi-Fi on the phone:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1
-```
-- Forwards `tcp:8787` over USB (`adb reverse tcp:8787 tcp:8787`) and opens `http://127.0.0.1:8787/` on the phone.
-- Includes a background ADB watcher that automatically restores `adb reverse` if the USB cable briefly reconnects.
-
-### 4. Make it look like a dedicated display
-- Tap **`FS`** in the top bar for fullscreen mode, or use Android Chrome's **`⋮` → Add to Home screen** to launch without the browser address bar.
-- Tap **`▲`** to collapse the top navigation bar.
 
 ---
 
-## Configuration & Endpoints
+## API Endpoints
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `/` | `GET` | Main sensor web app |
-| `/api/metrics` | `GET` | Latest normalized JSON sensor snapshot |
-| `/api/stream` | `GET` | Server-Sent Events (`SSE`) live stream (~1s interval) |
-| `/api/theme` | `POST` | Live-sync `theme`, `bg`, `accent`, `fontScale`, or `orientation` across connected clients |
-| `/api/device` | `POST` | Apply optional ADB display tweaks (`density`, `size`, `brightness`) |
-
-Environment variables: `PORT` (default `8787`) and `HOST` (default `127.0.0.1`, or `0.0.0.0` with `-Lan`).
+| `/` | `GET` | Built Svelte 5 web application (`public/`) |
+| `/api/stream` | `GET` | Real-time SSE telemetry and recognized clients stream (~1 Hz) |
+| `/api/metrics` | `GET` | Current normalized sensor snapshot |
+| `/api/specs` | `GET` | Full hardware, peripheral, and brand inventory (`?refresh=1` forces rescan) |
+| `/api/phone` | `GET` | LAN URLs, offline SVG QR Code, USB ADB status, and recognized smartphones |
+| `/api/client-hello` | `POST` | Registers connected smartphone model, brand, viewport, and orientation |
+| `/api/elevate-lhm` | `POST` | Prompts Windows UAC elevation (`-Verb RunAs`) for LibreHardwareMonitor |
+| `/api/open-phone` | `POST` | Launches the dashboard in the Android browser over USB ADB |
+| `/api/device` | `POST` | Adjusts brightness, DPI scale, or resolution on a USB-connected Android device |
 
 ---
 
-## Running Tests
+## Validation & Tests
 
 ```powershell
-npm test
+npm run check   # Svelte 5 + TypeScript type checks
+npm run build   # Vite production build -> public/
+npm test        # Automated test suite (sensors, brands, specs, and HTTP/SSE server)
 ```
+
+For details on the cross-platform architecture and the future native binary packaging roadmap (Rust / C# .NET 8+), see [ADR 0001](docs/adr/0001-cross-platform-telemetry-architecture.md).
 
 ## License
 

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T20:06:00Z",
+  "title": "Design System: Mobile Sensor",
+  "extensions": {
+    "colorMeta": {
+      "cobalt-sky": {
+        "role": "primary",
+        "displayName": "Cobalt Sky",
+        "canonical": "#38BDF8",
+        "tonalRamp": ["#082F49", "#0C4A6E", "#075985", "#0369A1", "#0284C7", "#0EA5E9", "#38BDF8", "#BAE6FD"]
+      },
+      "nominal-emerald": {
+        "role": "secondary",
+        "displayName": "Nominal Emerald",
+        "canonical": "#10B981",
+        "tonalRamp": ["#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5"]
+      },
+      "thermal-amber": {
+        "role": "secondary",
+        "displayName": "Thermal Amber",
+        "canonical": "#F59E0B",
+        "tonalRamp": ["#451A03", "#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FBBF24", "#FEF3C7"]
+      },
+      "critical-vermilion": {
+        "role": "secondary",
+        "displayName": "Critical Vermilion",
+        "canonical": "#EF4444",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#991B1B", "#B91C1C", "#DC2626", "#EF4444", "#F87171", "#FEE2E2"]
+      },
+      "surface-0": {
+        "role": "neutral",
+        "displayName": "Anodized Ground",
+        "canonical": "#0B0F17",
+        "tonalRamp": ["#0B0F17", "#111723", "#161E2E", "#1E293B", "#263348", "#374967", "#8296B2", "#F1F5F9"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Telemetry Display Numeral", "purpose": "Primary live °C and load % figures in CPU/GPU panes." },
+      "headline": { "displayName": "Pane Headline", "purpose": "Hardware model headings inside work panes." },
+      "title": { "displayName": "Navigation & Stacked Row Title", "purpose": "Tab labels and mobile sensor row headers." },
+      "body": { "displayName": "Ledger & Table Body", "purpose": "Specification rows, table cells, and setup instructions." },
+      "label": { "displayName": "Status Pill & Peak Label", "purpose": "Semantic badges and 60s horizon chart annotations." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "meter-transform", "value": "220ms ease-out", "purpose": "GPU-composited scaleX/scaleY transitions on telemetry bars." },
+      { "name": "control-state", "value": "160ms ease-out", "purpose": "Hover and active color transitions on tabs and buttons." }
+    ],
+    "breakpoints": [
+      { "name": "container-landscape-phone", "value": "36rem (576px)" },
+      { "name": "container-desktop-workstation", "value": "66rem (1056px)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action control for LAN URL copy and launching dashboard on USB Android phones.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Copiar Link LAN</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; border: 1px solid #38BDF8; background: #0369A1; color: #F8FAFC; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease-out; } .ds-btn-primary:hover { background: #075985; } .ds-btn-primary:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Control Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Standard action control for hardware rescan, ADB presets, and fullscreen toggles.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Reescanear Hardware</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; border: 1px solid #374967; background: #1E293B; color: #F1F5F9; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-btn-secondary:hover { background: #27354D; border-color: #38BDF8; } .ds-btn-secondary:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation Tablist",
+      "kind": "nav",
+      "refersTo": "nav-tablist",
+      "description": "Accessible single-row tab navigation with forced-colors-safe 3px bottom border indicator.",
+      "html": "<div role=\"tablist\" class=\"ds-tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab\">Monitor</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Sensores</button></div>",
+      "css": ".ds-tablist { display: flex; gap: 4px; background: #161E2E; border-bottom: 1px solid #263348; } .ds-tab { position: relative; padding: 9px 13px; background: transparent; border: none; color: #A6B7CE; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-tab:hover { color: #F1F5F9; } .ds-tab[aria-selected=\"true\"] { color: #38BDF8; } .ds-tab[aria-selected=\"true\"]::after { content: \"\"; position: absolute; inset: auto 0 0 0; border-bottom: 3px solid #38BDF8; }"
+    },
+    {
+      "name": "Semantic Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Thermal and privilege state badge combining semantic hue and explicit label.",
+      "html": "<span class=\"ds-pill-ok\">Nominal</span>",
+      "css": ".ds-pill-ok { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(16, 185, 129, 0.13); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.32); }"
+    },
+    {
+      "name": "Sensor Filter Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Recessed search input for live filtering across sensors, components, and brands.",
+      "html": "<input type=\"search\" class=\"ds-input\" placeholder=\"Filtrar sensor, hardware ou marca…\" />",
+      "css": ".ds-input { width: 100%; padding: 6px 12px; border-radius: 8px; background: #0B0F17; border: 1px solid #263348; color: #F1F5F9; font-size: 12px; } .ds-input::placeholder { color: #8296B2; } .ds-input:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Telemetry Work Pane",
+      "kind": "card",
+      "refersTo": "pane-surface",
+      "description": "Primary flat-layered telemetry module with elevated header and hairline spec rows.",
+      "html": "<article class=\"ds-pane\"><header class=\"ds-pane-head\"><strong>NVIDIA GeForce GTX 1080</strong><span>50°C</span></header><div class=\"ds-pane-body\">VRAM 1.2 / 8 GB</div></article>",
+      "css": ".ds-pane { background: #111723; border: 1px solid #263348; border-radius: 12px; color: #F1F5F9; } .ds-pane-head { display: flex; justify-content: space-between; padding: 12px 14px; background: #161E2E; border-bottom: 1px solid #1E293B; border-radius: 11px 11px 0 0; font-size: 15px; } .ds-pane-body { padding: 13px 14px; font-size: 13px; color: #A6B7CE; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hardware Calibration & Component Passport Console",
+    "overview": "Mobile Sensor treats a repurposed smartphone or secondary display as a calibrated engineering telemetry instrument sitting beside a PC monitor or inside a case mount in dim or mixed-light rooms. Rather than decorating numbers with gaming neon halos, multi-skin themes, or heavy card-within-card nesting, the interface organizes live 1 Hz measurements and verified component specifications through stepped anodized slate surfaces, 1px hairline field rules, and official vector brand marks.",
+    "keyCharacteristics": [
+      "Four-step anodized graphite-navy to cool-slate tonal surface hierarchy (#0B0F17 through #1E293B) with crisp 1px structural borders (#263348).",
+      "Official single-color luminance-safe brand SVGs (simple-icons + geometric hardware marks) paired directly with discovered components, peripherals, and smartphones.",
+      "Fixed rem typographic scale combining a clean system UI grotesk for labels with tabular-nums monospace strictly for live telemetry and hardware identifiers.",
+      "Signature 60-second Thermal & Load Horizon Strip with threshold baseline and peak-hold marker inside primary processor and graphics modules."
+    ],
+    "rules": [
+      { "name": "The Tinted-Ink Rule", "body": "Secondary and muted text are always tinted from the cool slate hue (#A6B7CE, #8296B2), never untinted gray (#808080), preserving legibility on dark anodized backgrounds.", "section": "colors" },
+      { "name": "The Luminance-Clamped Brand Rule", "body": "Official brand marks with near-black hex codes (such as Apple, Sony, or SteelSeries #000000) automatically lift to #E2E8F0 so no brand icon disappears into a dark pane.", "section": "colors" },
+      { "name": "The Tabular Measurement Rule", "body": "Monospace (font-variant-numeric: tabular-nums) is used exclusively for sensor numbers, frequencies, capacities, IP URLs, and hardware bus identifiers—never as a decorative display costume on prose headings.", "section": "typography" },
+      { "name": "The No-Eyebrow Rule", "body": "Never place small tracked uppercase kicker labels above headings; module titles stand on their own alongside a peer brand icon and status badge.", "section": "typography" },
+      { "name": "The Single-Elevation Declaration Rule", "body": "Every container declares boundaries once via 1px solid structural hairlines and surface tone—never combine borders with soft shadows or nested cards inside cards.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do animate telemetry bars exclusively via transform: scaleX() / scaleY() and background-color (200–220ms ease-out).",
+      "Do divide multi-field hardware specifications inside a .pane using <dl class=\"spec-ledger\"> hairline rows rather than nesting sub-cards.",
+      "Do set flex: none (shrink-0) on horizontal filter chips and navigation tabs so narrow 320–390 px smartphone viewports never squish button labels.",
+      "Do display honest privilege guidance (Requer UAC + 1-click elevation trigger) whenever Windows kernel sensors are locked rather than displaying 0 °C or synthetic numbers."
+    ],
+    "donts": [
+      "Don't add eyebrows/kickers above headings, decorative pulsing dots without labels, gradient text, or multi-theme RGB skins.",
+      "Don't set overflow-x: hidden on html or body; make components adapt via @container queries and min-inline-size: 0.",
+      "Don't load icons, fonts, or QR generators from external CDNs at runtime; USB-tethered (adb reverse) phones without internet access must render 100% of the interface offline."
+    ]
+  }
+}

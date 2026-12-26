@@ -1,0 +1,18 @@
+{
+  "name": "Mobile Sensor — Monitor de Hardware",
+  "short_name": "Mobile Sensor",
+  "description": "Painel em tempo real de telemetria de hardware, especificações e periféricos via Wi-Fi ou USB",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

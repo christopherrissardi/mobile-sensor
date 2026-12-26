@@ -1,7 +1,7 @@
 {
   "name": "mobile-sensor",
-  "version": "1.0.0",
-  "description": "Real-time hardware & temperature monitor turning any Android smartphone into a Turing-style PC sensor display via Wi-Fi LAN or USB ADB",
+  "version": "2.0.0",
+  "description": "Cross-platform real-time PC hardware telemetry, brand-aware peripheral inventory, and smartphone companion dashboard via Wi-Fi LAN or USB ADB",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -9,7 +9,25 @@
     "url": "https://github.com/christopherrissardi/mobile-sensor.git"
   },
   "scripts": {
+    "dev:client": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
     "start": "node src/server.mjs",
     "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "simple-icons": "^14.12.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/qrcode": "^1.5.5",
+    "@lucide/svelte": "^0.483.0",
+    "svelte": "^5.25.0",
+    "svelte-check": "^4.1.5",
+    "tailwindcss": "^4.0.14",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
   }
 }

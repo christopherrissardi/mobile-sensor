@@ -1,6 +1,9 @@
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { resolveBrand } from './brand-resolver.mjs';
+import { createLhmDllBridge } from './lhm-launcher.mjs';
+import { createLinuxSensorCollector } from './linux-sensors.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -59,11 +62,6 @@ export function parseThroughputMbps(raw) {
   return mbs === null ? null : mbs * 8;
 }
 
-/**
- * Classifies a hardware node from LHM's ImageURL, HardwareId, or SensorId prefix.
- * @param {object} node
- * @returns {'cpu'|'gpu'|'ram'|'storage'|'network'|'mainboard'|'other'}
- */
 function classifyHardware(node) {
   const img = String(node.ImageURL || '').toLowerCase();
   const hwId = String(node.HardwareId || '').toLowerCase();
@@ -79,7 +77,7 @@ function classifyHardware(node) {
   if (hwId === '/ram' || (img.includes('ram.png') && hwId !== '/vram' && !/virtual/i.test(String(node.Text || '')))) {
     return 'ram';
   }
-  if (img.includes('hdd.png') || hwId.includes('nvme') || hwId.includes('hdd') || hwId.includes('ssd')) {
+  if (img.includes('hdd.png') || hwId.includes('nvme') || hwId.includes('hdd') || hwId.includes('ssd') || hwId.includes('storage')) {
     return 'storage';
   }
   if (img.includes('nic.png') || hwId.includes('nic')) return 'network';
@@ -148,7 +146,7 @@ function pickFirstSensor(sensors, type, namePatterns, fallbackFirst = false) {
 }
 
 function maxSensorValue(sensors, type, namePattern = null) {
-  const typed = sensors.filter((s) => s.type === type && s.value !== null && (!namePattern || namePattern.test(s.name)));
+  const typed = sensors.filter((s) => s.type === type && s.value !== null && s.value > 0 && (!namePattern || namePattern.test(s.name)));
   if (typed.length === 0) return null;
   return Math.max(...typed.map((s) => s.value));
 }
@@ -170,8 +168,7 @@ function round2(v) {
 }
 
 /**
- * Normalizes LibreHardwareMonitor `/data.json` tree into clean hardware metrics.
- * Zero hardcoded device names: every label and value comes from discovered sensor nodes.
+ * Normalizes LibreHardwareMonitor `/data.json` (or `LibreHardwareMonitorLib.dll` JSON) into clean hardware metrics.
  * @param {object} tree
  */
 export function parseLhmData(tree) {
@@ -198,28 +195,37 @@ export function parseLhmData(tree) {
     const socVS = pickFirstSensor(cpuNode.sensors, 'Voltage', [/soc\s*\(svi2|soc/i]);
 
     const threads = cpuNode.sensors
-      .filter((s) => s.type === 'Load' && s.value !== null && /^cpu\s*core\s*#\d+$/i.test(s.name))
-      .map((s) => ({ name: s.name.replace(/^cpu\s*core\s*/i, 'T'), loadPct: round1(s.value) }));
+      .filter((s) => s.type === 'Load' && s.value !== null && /^cpu\s*core\s*#\d+(?:\s*thread\s*#\d+)?$/i.test(s.name))
+      .map((s) => ({
+        name: s.name
+          .replace(/^cpu\s*core\s*#(\d+)\s*thread\s*#(\d+)$/i, 'C$1T$2')
+          .replace(/^cpu\s*core\s*#/i, 'T'),
+        loadPct: round1(s.value)
+      }));
 
     const coreClocks = cpuNode.sensors
-      .filter((s) => s.type === 'Clock' && s.value !== null && /^core\s*#\d+$/i.test(s.name))
+      .filter((s) => s.type === 'Clock' && s.value !== null && s.value > 0 && /^core\s*#\d+$/i.test(s.name))
       .map((s) => ({ name: s.name.replace(/^core\s*/i, 'C'), mhz: Math.round(s.value) }));
 
     const corePowers = cpuNode.sensors
-      .filter((s) => s.type === 'Power' && s.value !== null && /^core\s*#\d+/i.test(s.name))
+      .filter((s) => s.type === 'Power' && s.value !== null && s.value > 0 && /^core\s*#\d+/i.test(s.name))
       .map((s) => ({ name: s.name.replace(/\s*\([^)]*\)/g, '').replace(/^core\s*/i, 'C'), watts: round1(s.value) }));
+
+    const avgVal = avgClockS && avgClockS.value > 0 ? Math.round(avgClockS.value) : null;
+    const pwrVal = powerS && powerS.value > 0 ? round1(powerS.value) : null;
 
     cpu = {
       name: cpuNode.name,
       vendor: detectVendor(cpuNode.name, cpuNode.hwId),
-      tempC: round1(tempS ? tempS.value : null),
-      tempMaxC: round1(tempS ? tempS.max : null),
+      brand: resolveBrand({ name: cpuNode.name }),
+      tempC: round1(tempS && tempS.value > 0 ? tempS.value : null),
+      tempMaxC: round1(tempS && tempS.max > 0 ? tempS.max : null),
       loadPct: round1(loadS ? loadS.value : null),
       maxLoadPct: round1(maxLoadS ? maxLoadS.value : null),
       clockMhz: clockS !== null ? Math.round(clockS) : null,
-      avgClockMhz: avgClockS ? Math.round(avgClockS.value) : null,
-      busSpeedMhz: busClockS ? round1(busClockS.value) : null,
-      powerW: round1(powerS ? powerS.value : null),
+      avgClockMhz: avgVal,
+      busSpeedMhz: busClockS && busClockS.value > 0 ? round1(busClockS.value) : null,
+      powerW: pwrVal,
       vcoreV: round2(vcoreS ? vcoreS.value : null),
       socV: round2(socVS ? socVS.value : null),
       threads,
@@ -260,6 +266,7 @@ export function parseLhmData(tree) {
     gpu = {
       name: gpuNode.name,
       vendor: detectVendor(gpuNode.name, gpuNode.hwId),
+      brand: resolveBrand({ name: gpuNode.name }),
       tempC: round1(tempS ? tempS.value : null),
       tempMaxC: round1(tempS ? tempS.max : null),
       hotspotC: round1(hotspotS ? hotspotS.value : null),
@@ -334,6 +341,7 @@ export function parseLhmData(tree) {
 
     return {
       name: node.name,
+      brand: resolveBrand({ name: node.name }),
       kind: node.hwId.includes('nvme') ? 'nvme' : 'hdd',
       tempC: round1(tempS ? tempS.value : null),
       usedPct: round1(usedS ? usedS.value : null),
@@ -373,6 +381,7 @@ export function parseLhmData(tree) {
     if (tempS || node.name) {
       motherboard = {
         name: node.name,
+        brand: resolveBrand({ name: node.name }),
         tempC: round1(tempS ? tempS.value : null),
         temps,
         voltages
@@ -419,19 +428,18 @@ export function parseLhmData(tree) {
   return { cpu, gpu, ram, disks, fans, motherboard, network, interfaces };
 }
 
-/**
- * Computes dynamic OS CPU usage percentage from cpu tick deltas across calls.
- */
 function createCpuLoadSampler() {
   let prev = null;
   return function sampleCpuLoad() {
     const cpus = os.cpus();
-    if (!cpus || cpus.length === 0) return { model: 'CPU', loadPct: null };
+    if (!cpus || cpus.length === 0) return { model: 'CPU', loadPct: null, speedMhz: null };
     let idle = 0;
     let total = 0;
+    let maxSpeed = 0;
     for (const c of cpus) {
       idle += c.times.idle;
       total += c.times.user + c.times.nice + c.times.sys + c.times.irq + c.times.idle;
+      if (c.speed > maxSpeed) maxSpeed = c.speed;
     }
     let loadPct = null;
     if (prev && total > prev.total) {
@@ -440,19 +448,20 @@ function createCpuLoadSampler() {
       loadPct = round1(((totalDelta - idleDelta) / totalDelta) * 100);
     }
     prev = { idle, total };
-    return { model: cpus[0].model.trim(), loadPct };
+    return {
+      model: cpus[0].model.trim(),
+      loadPct,
+      speedMhz: maxSpeed > 0 ? Math.round(maxSpeed) : null
+    };
   };
 }
 
-/**
- * Queries NVIDIA GPU live stats via `nvidia-smi` when LibreHardwareMonitor is unavailable.
- */
 async function readNvidiaSmi() {
   try {
     const { stdout } = await execFileAsync(
       'nvidia-smi',
       [
-        '--query-gpu=name,temperature.gpu,utilization.gpu,clocks.gr,fan.speed,power.draw,memory.used,memory.total',
+        '--query-gpu=name,temperature.gpu,utilization.gpu,clocks.gr,clocks.mem,fan.speed,power.draw,memory.used,memory.total',
         '--format=csv,noheader,nounits'
       ],
       { timeout: 2500, windowsHide: true }
@@ -460,22 +469,24 @@ async function readNvidiaSmi() {
     const line = stdout.trim().split(/\r?\n/)[0];
     if (!line) return null;
     const parts = line.split(',').map((s) => s.trim());
-    if (parts.length < 8) return null;
-    const usedMb = parseSensorNumber(parts[6]);
-    const totalMb = parseSensorNumber(parts[7]);
+    if (parts.length < 9) return null;
+    const usedMb = parseSensorNumber(parts[7]);
+    const totalMb = parseSensorNumber(parts[8]);
+    const name = parts[0];
     return {
-      name: parts[0],
-      vendor: detectVendor(parts[0], ''),
+      name,
+      vendor: detectVendor(name, ''),
+      brand: resolveBrand({ name }),
       tempC: round1(parseSensorNumber(parts[1])),
       tempMaxC: null,
       hotspotC: null,
       loadPct: round1(parseSensorNumber(parts[2])),
       clockMhz: parseSensorNumber(parts[3]) !== null ? Math.round(parseSensorNumber(parts[3])) : null,
-      memClockMhz: null,
+      memClockMhz: parseSensorNumber(parts[4]) !== null ? Math.round(parseSensorNumber(parts[4])) : null,
       coreVoltageV: null,
       fanRpm: null,
-      fanPct: round1(parseSensorNumber(parts[4])),
-      powerW: round1(parseSensorNumber(parts[5])),
+      fanPct: round1(parseSensorNumber(parts[5])),
+      powerW: round1(parseSensorNumber(parts[6])),
       powerPct: null,
       memCtrlLoadPct: null,
       videoLoadPct: null,
@@ -491,15 +502,13 @@ async function readNvidiaSmi() {
   }
 }
 
-/**
- * Queries Windows logical drive capacities dynamically (cached for 10s to keep overhead minimal).
- */
-function createLogicalVolumeReader() {
+function createWindowsLogicalVolumeReader() {
   let lastAt = 0;
   let cached = [];
   let inFlight = null;
 
   return async function readVolumes() {
+    if (process.platform !== 'win32') return [];
     const now = Date.now();
     if (now - lastAt < 10000 && cached.length > 0) {
       return cached;
@@ -534,7 +543,7 @@ function createLogicalVolumeReader() {
         });
         lastAt = Date.now();
       } catch {
-        // Keep last valid snapshot on transient failure
+        // Keep last valid snapshot
       } finally {
         inFlight = null;
       }
@@ -546,21 +555,37 @@ function createLogicalVolumeReader() {
 }
 
 /**
- * Creates a live sensor collector combining LibreHardwareMonitor HTTP JSON with OS/nvidia-smi fallback.
- * @param {{ lhmUrl?: string, fetchImpl?: typeof fetch }} [options]
+ * Creates a cross-platform live sensor collector:
+ * - Windows: LibreHardwareMonitor HTTP (:8085) -> persistent LibreHardwareMonitorLib.dll bridge -> nvidia-smi + OS
+ * - Linux: native `/sys/class/hwmon` + `/proc` + `nvidia-smi`
+ * @param {{ lhmUrl?: string, fetchImpl?: typeof fetch, enableDllBridge?: boolean }} [options]
  */
 export function createSensorCollector(options = {}) {
   const lhmUrl = options.lhmUrl || DEFAULT_LHM_URL;
   const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const sampleCpu = createCpuLoadSampler();
-  const readVolumes = createLogicalVolumeReader();
+  const enableDllBridge = options.enableDllBridge ?? (process.platform === 'win32' && !options.fetchImpl);
 
-  return async function collectMetrics() {
+  const sampleCpu = createCpuLoadSampler();
+  const readVolumes = createWindowsLogicalVolumeReader();
+  const dllBridge = enableDllBridge ? createLhmDllBridge() : null;
+  const collectLinux = process.platform === 'linux' && !options.fetchImpl ? createLinuxSensorCollector() : null;
+
+  async function collectMetrics() {
+    if (collectLinux) {
+      const linuxSnap = await collectLinux(readNvidiaSmi);
+      return {
+        timestamp: Date.now(),
+        platform: process.platform,
+        ...linuxSnap
+      };
+    }
+
     const warnings = [];
     const cpuSample = sampleCpu();
     const volumes = await readVolumes();
     let lhm = null;
     let source = 'fallback';
+    let elevationRequired = false;
 
     try {
       const controller = new AbortController();
@@ -575,7 +600,24 @@ export function createSensorCollector(options = {}) {
         warnings.push(`LibreHardwareMonitor HTTP ${res.status}`);
       }
     } catch {
-      warnings.push('LibreHardwareMonitor offline (porta 8085) — usando fallback GPU/OS');
+      // LHM HTTP (:8085) offline — check persistent in-memory LibreHardwareMonitorLib.dll bridge
+      if (dllBridge) {
+        const dllSnap = dllBridge.getSnapshot();
+        if (dllSnap.tree) {
+          lhm = parseLhmData(dllSnap.tree);
+          source = dllSnap.isElevated ? 'lhm-dll-elevated' : 'lhm-dll-hybrid';
+          if (!dllSnap.isElevated) {
+            elevationRequired = true;
+            warnings.push(
+              'Temperaturas físicas de CPU e Placa-Mãe bloqueadas pelo Windows (UAC). Clique em "Ativar Sensores Admin" para liberar.'
+            );
+          }
+        }
+      }
+      if (!lhm) {
+        elevationRequired = process.platform === 'win32';
+        warnings.push('LibreHardwareMonitor offline (porta 8085) — usando coletor GPU/OS');
+      }
     }
 
     const totalMemGb = round1(os.totalmem() / (1024 ** 3));
@@ -593,12 +635,13 @@ export function createSensorCollector(options = {}) {
     let cpu = lhm?.cpu || {
       name: cpuSample.model,
       vendor: detectVendor(cpuSample.model, ''),
+      brand: resolveBrand({ name: cpuSample.model }),
       tempC: null,
       tempMaxC: null,
       loadPct: cpuSample.loadPct,
       maxLoadPct: null,
-      clockMhz: null,
-      avgClockMhz: null,
+      clockMhz: cpuSample.speedMhz,
+      avgClockMhz: cpuSample.speedMhz,
       busSpeedMhz: null,
       powerW: null,
       vcoreV: null,
@@ -610,11 +653,29 @@ export function createSensorCollector(options = {}) {
     if (cpu && cpu.loadPct === null) {
       cpu = { ...cpu, loadPct: cpuSample.loadPct };
     }
+    if (cpu && cpu.clockMhz === null && cpuSample.speedMhz) {
+      cpu = { ...cpu, clockMhz: cpuSample.speedMhz };
+    }
     if (cpu && cpu.tempC === null && source === 'librehardwaremonitor') {
+      elevationRequired = true;
       warnings.push('Temp. da CPU ausente (execute o LibreHardwareMonitor como Administrador)');
     }
 
-    const gpu = lhm?.gpu || (await readNvidiaSmi());
+    // Merge nvidia-smi fields if LHM/DLL missed powerW or VRAM
+    const smiGpu = (!lhm?.gpu || lhm.gpu.powerW === null || lhm.gpu.vramUsedMb === null)
+      ? await readNvidiaSmi()
+      : null;
+    const gpu = lhm?.gpu
+      ? {
+          ...lhm.gpu,
+          powerW: lhm.gpu.powerW ?? smiGpu?.powerW ?? null,
+          vramUsedMb: lhm.gpu.vramUsedMb ?? smiGpu?.vramUsedMb ?? null,
+          vramFreeMb: lhm.gpu.vramFreeMb ?? smiGpu?.vramFreeMb ?? null,
+          vramTotalMb: lhm.gpu.vramTotalMb ?? smiGpu?.vramTotalMb ?? null,
+          vramPct: lhm.gpu.vramPct ?? smiGpu?.vramPct ?? null
+        }
+      : smiGpu;
+
     const ram = lhm?.ram && lhm.ram.usedGb !== null ? lhm.ram : osRam;
     const disks = lhm?.disks || [];
     const fans = lhm?.fans || [];
@@ -624,8 +685,10 @@ export function createSensorCollector(options = {}) {
 
     return {
       timestamp: Date.now(),
+      platform: process.platform,
       source,
-      lhmConnected: source === 'librehardwaremonitor',
+      lhmConnected: source === 'librehardwaremonitor' || source === 'lhm-dll-elevated',
+      elevationRequired,
       warnings,
       cpu,
       gpu,
@@ -637,5 +700,11 @@ export function createSensorCollector(options = {}) {
       network,
       interfaces
     };
+  }
+
+  collectMetrics.stop = () => {
+    if (dllBridge) dllBridge.stop();
   };
+
+  return collectMetrics;
 }

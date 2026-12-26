@@ -102,12 +102,12 @@ if (-not $SkipLhm -and $LhmExe) {
   $lhmRunning = Get-Process -Name 'LibreHardwareMonitor' -ErrorAction SilentlyContinue
   if (-not $lhmRunning) {
     Ensure-LhmConfig -ExePath $LhmExe
-    Write-Host '[mobile-sensor] Starting LibreHardwareMonitor...' -ForegroundColor Cyan
+    Write-Host '[mobile-sensor] Starting LibreHardwareMonitor (UAC Administrator)...' -ForegroundColor Cyan
     try {
-      Start-Process -FilePath $LhmExe -WindowStyle Minimized
+      Start-Process -FilePath $LhmExe -Verb RunAs -WindowStyle Minimized
       Start-Sleep -Seconds 3
     } catch {
-      Write-Warning 'LibreHardwareMonitor did not start. Falling back to GPU/OS metrics.'
+      Write-Warning 'LibreHardwareMonitor elevation canceled or failed. Falling back to hybrid LHM DLL / OS metrics.'
     }
   } else {
     Write-Host '[mobile-sensor] LibreHardwareMonitor is already running.' -ForegroundColor Green

@@ -67,7 +67,8 @@ const LHM_FIXTURE = {
               Children: [
                 { id: 14, Text: 'CPU Total', SensorId: '/amdcpu/0/load/0', Type: 'Load', Value: '22,4 %', RawValue: '22.4 %' },
                 { id: 141, Text: 'CPU Core #1', SensorId: '/amdcpu/0/load/2', Type: 'Load', Value: '18,0 %', RawValue: '18.0 %' },
-                { id: 142, Text: 'CPU Core #2', SensorId: '/amdcpu/0/load/3', Type: 'Load', Value: '32,0 %', RawValue: '32.0 %' }
+                { id: 142, Text: 'CPU Core #2', SensorId: '/amdcpu/0/load/3', Type: 'Load', Value: '32,0 %', RawValue: '32.0 %' },
+                { id: 143, Text: 'CPU Core #1 Thread #2', SensorId: '/amdcpu/0/load/4', Type: 'Load', Value: '12,0 %', RawValue: '12.0 %' }
               ]
             },
             {
@@ -201,7 +202,8 @@ describe('parseLhmData', () => {
     assert.equal(parsed.cpu.clockMhz, 4150);
     assert.equal(parsed.cpu.powerW, 38.2);
     assert.equal(parsed.cpu.vcoreV, 1.29);
-    assert.equal(parsed.cpu.threads.length, 2);
+    assert.equal(parsed.cpu.threads.length, 3);
+    assert.equal(parsed.cpu.threads[2].name, 'C1T2');
     assert.equal(parsed.cpu.corePowers[0].watts, 5.4);
 
     assert.equal(parsed.gpu.name, 'NVIDIA GeForce Test');
