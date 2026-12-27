@@ -1,87 +1,105 @@
-# Mobile Sensor
+<div align="center">
 
-**Português** | [English](README.en.md)
+# 📱 Mobile Sensor
 
-Transforme qualquer smartphone (Android ou iPhone) em um **console dedicado de telemetria de hardware, especificações e inventário de periféricos** em tempo real (~1 Hz via SSE), conectado via **Wi-Fi / Rede Local (QR Code)** ou **cabo USB (`adb reverse`)**.
+**Turn any smartphone (Android or iPhone) into a real-time PC hardware telemetry, specifications, and peripheral inventory console over Wi-Fi or USB.**
 
-- **Front-end em Svelte 5 + TypeScript + Vite + Tailwind CSS v4:** Atualizações reativas diretas no DOM sem Virtual DOM e barras aceleradas por GPU (`transform: scaleX/scaleY`), mantendo celulares antigos ou modernos frios e fluidos em uso 24/7.
-- **Multiplataforma (Windows prioritário + Linux nativo):**
-  - **Windows:** Coletor em 3 camadas combinando **LibreHardwareMonitor HTTP (`:8085`)** + **bridge persistente em memória `LibreHardwareMonitorLib.dll`** + **Windows CIM / Registro / EDID (`WmiMonitorID`) / `nvidia-smi`** + botão de elevação **UAC Administrador em 1 clique** para destravar sensores físicos de die da CPU (`Tctl/Tdie`), `Vcore` e `SuperIO` da placa-mãe.
-  - **Linux:** Leitura nativa via `/sys/class/hwmon`, `/proc/stat`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/net/dev`, `/sys/class/dmi`, `lspci`, `lsusb` e `nvidia-smi`.
-- **Reconhecimento Automático de Marcas (`simple-icons` offline):** Identifica marcas de CPU, GPU, Placa-Mãe, RAM, SSD/NVMe/HDD, Monitores (EDID), Mouse, Teclado, Headsets, Rede e Smartphones conectados, renderizando seus **SVGs vetoriais oficiais** sem depender de internet/CDN (funciona 100% offline via USB).
-- **Reconhecimento Automático do Smartphone & Adaptação de Tela:** Detecta marca, modelo, sistema, resolução e orientação de celulares conectados via Wi-Fi (Client Hints / User-Agent) e USB (`adb shell getprop`), adaptando o layout por *CSS Container Queries* de `320 px` (retrato) a `paisagem` e monitores desktop, com suporte a **Wake Lock (Tela Sempre Acesa)** e **PWA Tela Cheia**.
+[![Stack: Svelte 5 + TS](https://img.shields.io/badge/Frontend-Svelte%205%20%2B%20TypeScript-FF3E00?style=for-the-badge&logo=svelte&logoColor=white)](https://svelte.dev/)
+[![Styling: Tailwind v4](https://img.shields.io/badge/Styling-Tailwind%20CSS%20v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Runtime: Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
----
+[Overview](#-overview) • [Features](#-features) • [Architecture](#-4-dedicated-sections) • [Requirements](#-requirements) • [Quick Start](#-quick-start) • [License](#-license)
 
-## Arquitetura das 4 Seções
-
-1. **Monitor:** Painel principal em tempo real com CPU (barras individuais por thread + gráfico *Horizon* de 60s com marcação de pico), GPU (Core/HotSpot, VRAM, RPM/PWM do cooler, consumo e gráfico *Horizon* de 60s), Memória RAM/Virtual, Placa-Mãe/Fans, Armazenamento e Rede.
-2. **Sensores:** Matriz pesquisável e filtrável por categoria (`Temperatura`, `Carga`, `Frequência`, `Energia & Tensão`, `Ventoinhas`, `Disco & Rede`) com cabeçalho fixo no desktop e empilhamento rotulado automático no celular.
-3. **Hardware & Periféricos:** Diretório interativo de **Marcas Reconhecidas** com filtro em 1 clique + ficha técnica completa de Processador, Placa-Mãe/BIOS, Slots DIMM de RAM, GPUs (VRAM 64-bit real), Discos Físicos, Monitores (EDID) e Periféricos USB/HID/Áudio/Bluetooth.
-4. **Smartphone:** QR Code SVG local para conexão Wi-Fi imediata, reconhecimento em tempo real das telas conectadas, status e controles remotos via cabo USB (`adb reverse`, abertura automática no celular, brilho e escala DPI), requisitos e guia passo a passo de instalação PWA.
+</div>
 
 ---
 
-## Requisitos
+## 📖 Overview
+
+**Mobile Sensor** streams live PC hardware telemetry (~1 Hz via Server-Sent Events) to any smartphone or tablet over **Wi-Fi / LAN (QR Code)** or **USB cable (`adb reverse`)**. Built with **Svelte 5**, **TypeScript**, **Vite**, and **Tailwind CSS v4**, it uses GPU-composited meters (`transform: scaleX/scaleY`) and fine-grained DOM updates so even older phones stay cool and responsive during 24/7 monitoring.
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+| :--- | :--- |
+| **🪟 Windows 3-Tier Collector** | Combines **LibreHardwareMonitor HTTP (`:8085`)**, an in-memory `LibreHardwareMonitorLib.dll` bridge, and **Windows CIM / Registry / EDID / `nvidia-smi`** with 1-click **UAC elevation** |
+| **🐧 Native Linux Collector** | Reads `/sys/class/hwmon`, `/sys/class/thermal`, `/proc/stat`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/net/dev`, `/sys/class/dmi`, `lspci`, `lsusb`, and `nvidia-smi` |
+| **🏷️ Offline Brand Recognition** | Renders official vector SVGs via offline `simple-icons` for CPUs, GPUs, Motherboards, RAM, Drives, Monitors, Peripherals, and Smartphones (zero CDN dependency) |
+| **📐 Adaptive Smartphone UI** | Detects phone brand, model, OS, and viewport over Wi-Fi or `adb shell getprop`; adapts from `320px` portrait to landscape and desktop via CSS Container Queries with **Wake Lock** & **PWA** support |
+
+---
+
+## 🧩 4 Dedicated Sections
+
+| Section | Capabilities |
+| :--- | :--- |
+| **1. Monitor** | Real-time CPU (per-thread bars + 60s Horizon chart), GPU (Core/HotSpot, VRAM, fan RPM/PWM, power draw), RAM/Virtual Memory, Motherboard/Fans, Storage, and Network throughput |
+| **2. Sensors** | Searchable, category-filterable sensor matrix (`Temperature`, `Load`, `Frequency`, `Power & Voltage`, `Fans`, `Disk & Network`) with sticky desktop headers and stacked mobile cards |
+| **3. Hardware & Peripherals** | Interactive **Recognized Brands** directory + full technical ledger for CPU, Motherboard/BIOS, RAM DIMMs, GPUs, Physical Drives, EDID Monitors, and USB/HID/Audio/Bluetooth devices |
+| **4. Smartphone** | Local SVG QR code for instant Wi-Fi pairing, live connected-screen detection, USB `adb reverse` controls (auto-launch, brightness, DPI scale), and PWA installation guide |
+
+---
+
+## 📂 Project Structure
+
+```text
+mobile-sensor/
+├── client/          # Svelte 5 + TypeScript + Tailwind v4 frontend
+├── docs/            # Architecture Decision Records (ADRs) & docs
+├── public/          # Static PWA assets, icons, and webmanifest
+├── scripts/         # Helper startup scripts (e.g., start-panel.ps1)
+├── src/             # Node.js backend, SSE server & Windows/Linux collectors
+├── test/            # Test suite
+├── DESIGN.md        # UI/UX design system specification
+├── PRODUCT.md       # Product specification
+├── package.json     # Dependencies and npm scripts
+├── LICENSE          # MIT License
+└── README.md        # Project documentation
+```
+
+---
+
+## 🛠️ Requirements
 
 - **Node.js 18+**
-- **No Windows (para temperaturas físicas de CPU/Placa-Mãe/Fans):**
+- **Windows (optional, for physical CPU die / Motherboard / SuperIO fan sensors):**
   ```powershell
   winget install LibreHardwareMonitor.LibreHardwareMonitor
   ```
-  *(O painel possui botão **Liberar Sensores Admin (UAC)** que configura a porta `8085` e solicita a elevação UAC automaticamente).*
-- **Opcional (apenas para modo cabo USB no Android):**
+- **Android USB cable mode (optional):**
   ```powershell
   winget install Google.PlatformTools
   ```
-- **No Smartphone:** Qualquer Android 8.0+ ou iPhone/iPad (iOS 15+) com navegador moderno (Chrome, Safari, Samsung Internet, Firefox, Edge). Nenhum APK é necessário.
+- **Smartphone:** Android 8.0+ or iOS 15+ with any modern mobile browser (no APK required).
 
 ---
 
-## Como Executar
+## 🚀 Quick Start
 
 ```powershell
-# Instalar dependências e compilar o front-end Svelte 5
+# 1. Clone the repository
+git clone https://github.com/christopherrissardi/mobile-sensor.git
+cd mobile-sensor
+
+# 2. Install dependencies and build the Svelte 5 frontend
 npm install
 npm run build
 
-# Iniciar o servidor multiplataforma (escuta em 0.0.0.0:8787 para PC + Wi-Fi LAN + USB ADB)
+# 3. Start the server (listens on 0.0.0.0:8787 for PC, Wi-Fi LAN, and USB ADB)
 npm start
 ```
 
-Ou no Windows via script completo (que também inicia o LibreHardwareMonitor elevado e abre no Android USB se conectado):
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-panel.ps1 -Lan
-```
-
 ---
 
-## Endpoints da API
+## 📄 License
 
-| Endpoint | Método | Descrição |
-| :--- | :--- | :--- |
-| `/` | `GET` | Aplicação Svelte 5 compilada (`public/`) |
-| `/api/stream` | `GET` | Stream SSE em tempo real (~1 Hz) de métricas e clientes |
-| `/api/metrics` | `GET` | Snapshot atual normalizado dos sensores |
-| `/api/specs` | `GET` | Inventário completo de hardware, periféricos e marcas (`?refresh=1` força reescaneamento) |
-| `/api/phone` | `GET` | URLs LAN, QR Code SVG offline, estado USB ADB e smartphones reconhecidos |
-| `/api/client-hello` | `POST` | Registro automático de modelo, marca, viewport e orientação do smartphone conectado |
-| `/api/elevate-lhm` | `POST` | Solicita elevação UAC (`-Verb RunAs`) do LibreHardwareMonitor no Windows |
-| `/api/open-phone` | `POST` | Abre o painel automaticamente no navegador do Android via USB ADB |
-| `/api/device` | `POST` | Ajusta brilho, DPI ou resolução do Android conectado via ADB |
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
 
----
+<div align="center">
 
-## Validação e Testes
+Made with ☕ by [**Christopher Rissardi**](https://github.com/christopherrissardi)
 
-```powershell
-npm run check   # Verificação de tipos Svelte 5 + TypeScript
-npm run build   # Build de produção Vite -> public/
-npm test        # Suíte de testes automatizados (sensores, marcas, specs e servidor HTTP/SSE)
-```
-
-Para detalhes sobre a arquitetura multiplataforma e o roadmap de empacotamento futuro em binário nativo (Rust / C# .NET 8+), consulte o [ADR 0001](docs/adr/0001-cross-platform-telemetry-architecture.md).
-
-## Licença
-
-[MIT](LICENSE)
+</div>
